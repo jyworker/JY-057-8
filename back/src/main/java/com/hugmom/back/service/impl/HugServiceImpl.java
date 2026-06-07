@@ -2,6 +2,7 @@ package com.hugmom.back.service.impl;
 
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.IdUtil;
+import cn.hutool.core.util.StrUtil;
 import com.hugmom.back.common.BusinessException;
 import com.hugmom.back.common.ResultCode;
 import com.hugmom.back.entity.FamilyMember;
@@ -17,8 +18,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * 拥抱服务实现类
@@ -28,6 +32,12 @@ import java.util.Map;
 @Slf4j
 @Service
 public class HugServiceImpl implements HugService {
+
+    private static final Set<String> VALID_EMOTIONS = Arrays.stream(
+            new String[]{"思念", "感恩", "愧疚", "祝福"}
+    ).collect(Collectors.toSet());
+
+    private static final int MAX_VOICE_DURATION = 30;
 
     @Autowired
     private HugRecordMapper hugRecordMapper;
@@ -40,7 +50,8 @@ public class HugServiceImpl implements HugService {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public HugRecord sendHug(String userId, String memberId, Integer duration, String timestamp) {
+    public HugRecord sendHug(String userId, String memberId, Integer duration, String timestamp,
+                              String emotion, String locationCity, String voiceUrl, Integer voiceDuration) {
         // 伦理守护：验证成员状态
         FamilyMember member = familyMemberMapper.selectByMemberId(memberId);
         if (member == null) {
@@ -51,6 +62,18 @@ public class HugServiceImpl implements HugService {
         if ("deceased".equals(member.getStatus())) {
             throw new BusinessException(ResultCode.ETHICS_DECEASED_NO_HUG);
         }
+
+        // 校验情绪标签
+        if (StrUtil.isNotBlank(emotion)) {
+            if (!VALID_EMOTIONS.contains(emotion)) {
+                throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "无效的情绪标签，可选值：思念/感恩/愧疚/祝福");
+            }
+        }
+
+        // 校验语音时长
+        if (voiceDuration != null && voiceDuration > MAX_VOICE_DURATION) {
+            throw new BusinessException(ResultCode.PARAM_ERROR.getCode(), "语音时长不能超过30秒");
+        }
         
         // 创建拥抱记录
         HugRecord record = new HugRecord();
@@ -58,6 +81,10 @@ public class HugServiceImpl implements HugService {
         record.setUserId(userId);
         record.setMemberId(memberId);
         record.setDuration(duration);
+        record.setEmotion(emotion);
+        record.setLocationCity(locationCity);
+        record.setVoiceUrl(voiceUrl);
+        record.setVoiceDuration(voiceDuration);
         
         // 解析时间戳
         try {
@@ -66,9 +93,6 @@ public class HugServiceImpl implements HugService {
         } catch (Exception e) {
             record.setTimestamp(LocalDateTime.now());
         }
-        
-        // TODO: 情感分析 - 根据拥抱时长和频率分析情感
-        record.setEmotion("温暖");
         
         hugRecordMapper.insert(record);
         
@@ -84,7 +108,8 @@ public class HugServiceImpl implements HugService {
             // 不影响主流程，继续执行
         }
         
-        log.info("拥抱记录成功: hugId={}, memberId={}, duration={}", record.getHugId(), memberId, duration);
+        log.info("拥抱记录成功: hugId={}, memberId={}, duration={}, emotion={}, locationCity={}", 
+                record.getHugId(), memberId, duration, emotion, locationCity);
         return record;
     }
 

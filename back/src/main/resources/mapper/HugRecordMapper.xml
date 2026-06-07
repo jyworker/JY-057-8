@@ -12,21 +12,24 @@
         <result column="duration" property="duration"/>
         <result column="timestamp" property="timestamp"/>
         <result column="emotion" property="emotion"/>
+        <result column="location_city" property="locationCity"/>
+        <result column="voice_url" property="voiceUrl"/>
+        <result column="voice_duration" property="voiceDuration"/>
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
     </resultMap>
 
     <!-- 基础列 -->
     <sql id="Base_Column_List">
-        id, hug_id, user_id, member_id, duration, timestamp, emotion, create_time, update_time
+        id, hug_id, user_id, member_id, duration, timestamp, emotion, location_city, voice_url, voice_duration, create_time, update_time
     </sql>
 
     <!-- 插入拥抱记录 -->
     <insert id="insert" parameterType="com.hugmom.back.entity.HugRecord">
         INSERT INTO hm_hug_record (
-            hug_id, user_id, member_id, duration, timestamp, emotion, create_time, update_time
+            hug_id, user_id, member_id, duration, timestamp, emotion, location_city, voice_url, voice_duration, create_time, update_time
         ) VALUES (
-            #{hugId}, #{userId}, #{memberId}, #{duration}, #{timestamp}, #{emotion}, NOW(), NOW()
+            #{hugId}, #{userId}, #{memberId}, #{duration}, #{timestamp}, #{emotion}, #{locationCity}, #{voiceUrl}, #{voiceDuration}, NOW(), NOW()
         )
     </insert>
 

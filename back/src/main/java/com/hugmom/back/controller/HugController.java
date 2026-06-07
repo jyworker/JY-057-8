@@ -36,8 +36,14 @@ public class HugController {
         String memberId = (String) params.get("memberId");
         Integer duration = (Integer) params.get("duration");
         String timestamp = (String) params.get("timestamp");
+        String emotion = (String) params.get("emotion");
+        String locationCity = (String) params.get("locationCity");
+        String voiceUrl = (String) params.get("voiceUrl");
+        Integer voiceDuration = params.get("voiceDuration") != null ? 
+                ((Number) params.get("voiceDuration")).intValue() : null;
         
-        HugRecord record = hugService.sendHug(userId, memberId, duration, timestamp);
+        HugRecord record = hugService.sendHug(userId, memberId, duration, timestamp, 
+                emotion, locationCity, voiceUrl, voiceDuration);
         return Result.success("拥抱记录成功", record);
     }
 

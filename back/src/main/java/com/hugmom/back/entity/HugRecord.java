@@ -45,9 +45,24 @@ public class HugRecord implements Serializable {
     private LocalDateTime timestamp;
 
     /**
-     * 情感标签（可选）
+     * 情感标签（思念/感恩/愧疚/祝福）
      */
     private String emotion;
+
+    /**
+     * 城市位置（脱敏后的GPS位置）
+     */
+    private String locationCity;
+
+    /**
+     * 语音文件URL
+     */
+    private String voiceUrl;
+
+    /**
+     * 语音时长（秒）
+     */
+    private Integer voiceDuration;
 
     /**
      * 创建时间

@@ -15,7 +15,8 @@ public interface HugService {
     /**
      * 发送拥抱
      */
-    HugRecord sendHug(String userId, String memberId, Integer duration, String timestamp);
+    HugRecord sendHug(String userId, String memberId, Integer duration, String timestamp, 
+                       String emotion, String locationCity, String voiceUrl, Integer voiceDuration);
 
     /**
      * 获取拥抱历史记录
